@@ -28,7 +28,23 @@ BATCH_TOTAL_G = 10.00
 def self_check() -> None:
     assert ENTRY.strip(), "entry must not be only whitespace"
     assert 1 <= len(ENTRY) <= 1000, f"entry is {len(ENTRY)} chars, limit is 1000"
-    for written, _grams in AMOUNTS:
+    # Every public note the recipe is inspired by must actually be named,
+    # so the entry cannot silently drift away from its brief.
+    public_notes = (
+        "coffee",
+        "vanilla",
+        "jasmine",
+        "orange blossom",
+        "pear",
+        "pink pepper",
+        "patchouli",
+        "cedar",
+    )
+    entry_lower = ENTRY.lower()
+    for note in public_notes:
+        assert note in entry_lower, f"public note {note!r} missing from entry text"
+    for written, grams in AMOUNTS:
+        assert grams > 0, f"ingredient amount {written!r} must be positive"
         assert written in ENTRY, f"amount {written!r} missing from entry text"
     total = round(sum(grams for _written, grams in AMOUNTS), 2)
     assert total == BATCH_TOTAL_G, f"amounts sum to {total} g, expected {BATCH_TOTAL_G} g"
